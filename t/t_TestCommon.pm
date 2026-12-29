@@ -137,12 +137,11 @@ BEGIN {
 sub ts() { defined($start_time) ? (&Time::HiRes::time() - $start_time) : 0 }
 sub tsstr() { defined($start_time) ? sprintf("%.3f", ts()) : "" }
 
-no feature 'signatures';
-sub bug(@) {
-  @_=("BUG FOUND:",@_);
+sub bug(@args) {
+  no warnings 'experimental';
+  @_=("BUG FOUND:",@args);
   goto &Carp::confess
 }
-use feature 'signatures';
 
 # Parse manual-testing args from @ARGV
 my @orig_ARGV = @ARGV;
@@ -210,7 +209,6 @@ sub tdir() {
 }
 
 sub import :prototype(@) {
-  no warnings 'experimental::args_array_with_signatures';
   my $target = caller;
 
   my %tags;
@@ -620,7 +618,7 @@ sub displaystr :prototype($)($input) {
 sub t_ok($isok, $test_label="") {
   my $lno = (caller)[2];
   $test_label .= " (line $lno)";
-  no warnings 'experimental::args_array_with_signatures';
+  no warnings 'experimental';
   @_ = ( $isok, $test_label );
   goto &Test2::V0::ok;  # show caller's line number
 }
@@ -629,7 +627,7 @@ sub ok_with_lineno { goto &t_ok };
 sub t_is($got, $exp, $test_label = $exp//"undef") {
   my $lno = (caller)[2];
   $test_label .= " (line $lno)";
-  no warnings 'experimental::args_array_with_signatures';
+  no warnings 'experimental';
   @_ = ( $got, $exp, $test_label );
   goto &Test2::V0::is;  # show caller's line number
 }
@@ -638,7 +636,7 @@ sub is_with_lineno { goto &t_is } # FIXME why does this exist?
 sub t_like($got, $exp, $test_label = $exp) {
   my $lno = (caller)[2];
   $test_label .= " (line $lno)";
-  no warnings 'experimental::args_array_with_signatures';
+  no warnings 'experimental';
   @_ = ( $got, $exp, $test_label );
   goto &Test2::V0::like;  # show caller's line number
 }
@@ -649,7 +647,7 @@ sub _mycheck_end($errmsg, $test_label, $ok_only_if_failed) {
     if $ok_only_if_failed && !$errmsg;
   my $lno = (caller)[2];
   &Test2::V0::diag("**********\n${errmsg}***********\n") if $errmsg;
-  no warnings 'experimental::args_array_with_signatures';
+  no warnings 'experimental';
   @_ = ( !$errmsg, $test_label );
   goto &ok_with_lineno;
 }
@@ -671,7 +669,7 @@ sub mycheckeq_literal($desc, $exp, $act) {
       ++$vposn;
     }
   }
-  no warnings 'experimental::args_array_with_signatures';
+  no warnings 'experimental';
   @_ = ( "\n**************************************\n"
         .($desc ? "${desc}\n" : "")
         ."Expected:\n".displaystr($exp)."\n"
@@ -685,7 +683,7 @@ sub mycheckeq_literal($desc, $exp, $act) {
   #Carp::confess(@_);
 }
 sub expect1($exp, $act) {
-  no warnings 'experimental::args_array_with_signatures';
+  no warnings 'experimental';
   @_ = ("", $exp, $act);
   goto &mycheckeq_literal;
 }
@@ -788,7 +786,7 @@ sub mycheck($desc, $expected_arg, @actual) {
     }
     if (ref($expected) eq "Regexp") {
       unless ($actual =~ $expected) {
-        no warnings 'experimental::args_array_with_signatures';
+        no warnings 'experimental';
         @_ = ( "\n**************************************\n"
               ."TESTb FAILED: ".$desc."\n"
               ."Expected (Regexp):\n".${expected}."<<end>>\n"
@@ -801,7 +799,7 @@ sub mycheck($desc, $expected_arg, @actual) {
 #say "###EXP $expected";
     } else {
       unless ($expected eq $actual) {
-        no warnings 'experimental::args_array_with_signatures';
+        no warnings 'experimental';
         @_ = ("TESTc FAILED: $desc", $expected, $actual);
         goto &mycheckeq_literal
       }
