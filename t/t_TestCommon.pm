@@ -137,11 +137,12 @@ BEGIN {
 sub ts() { defined($start_time) ? (&Time::HiRes::time() - $start_time) : 0 }
 sub tsstr() { defined($start_time) ? sprintf("%.3f", ts()) : "" }
 
-sub bug(@args) {
-  no warnings 'experimental::args_array_with_signatures';
-  @_=("BUG FOUND:",@args);
+no feature 'signatures';
+sub bug(@) {
+  @_=("BUG FOUND:",@_);
   goto &Carp::confess
 }
+use feature 'signatures';
 
 # Parse manual-testing args from @ARGV
 my @orig_ARGV = @ARGV;
