@@ -410,7 +410,8 @@ sub _dechex($$) {
   $hd eq "d" ? _abbr_dec($addr) : oops;
 }
 sub _refaddrdechex($;$) {  # Returns just "<hex:dec>" (possibly marked as shared)
-  my $arg = shift // return("undef");
+  my $is_weak = builtin::is_weak($_[0]);
+  my $arg = shift // return "undef";
   my $hd = shift // "hd"; # "h", "d", or "hd"
   my ($addr, $shared_id);
   if (ref($arg) ne "") {
@@ -430,7 +431,7 @@ sub _refaddrdechex($;$) {  # Returns just "<hex:dec>" (possibly marked as shared
 
   my $r = '<'._dechex($addr, $hd);
   $r .= '[S:'._dechex($shared_id, $hd).']' if defined $shared_id;
-  $r .= '(W)' if builtin::is_weak($arg);
+  $r .= '(W)' if $is_weak;
   $r .= '>';
   return $r # NB result (with $hb="hb") must be matched my $addrvis_re !
 }#_refaddrdechex
@@ -439,10 +440,10 @@ use constant _ADDRVIS_NDIG_USES_HEX => 0; # maxdigits is based on hex value
 my $addrvis_re = qr/\< \d+:[\da-fA-F]+ (?: \[S:\d+:[\da-fA-F]+\] )? \>/x;
 
 sub addrvis(_;$) {
-  my $arg = shift // return("undef");
-  my $hd  = shift // "hd"; # "h", "d", or "hd"
-  my $r = _refaddrdechex($arg, $hd);  # <hex:dec> with possible shared-mem id
-  ref($arg).$r
+  return "undef" unless defined $_[0];
+  my $hd  = $_[1] // "hd"; # "h", "d", or "hd"
+  my $r = _refaddrdechex($_[0], $hd);  # <hex:dec> with possible shared-mem id
+  ref($_[0]).$r
 }
 sub addrvisl(_) {
   # Return bare "hex:dec" or "Typename hex:dec"
@@ -2618,8 +2619,10 @@ For example I<< "HASHE<lt>457:1c9E<gt>" >> or I<< "Class::NameE<lt>457:1c9E<gt>"
 The number of digits starts at 3 and increases over time if necessary
 to keep new results unambiguous.
 
-If a ref refers to a shared variable (see L<threads::shared>)
-then the shared-data-ID is included as well.
+If it is a weak reference then '(W)' appears in the result.
+
+If it is a ref to shared data (see L<threads::shared>)
+then the (abbreviated) shared-data-ID is included as well as the local address.
 
 If the arg is a plain number, then just it's abbreviated value is displayed,
 for example I<< "E<lt>457:1c9E<gt>" >>.
