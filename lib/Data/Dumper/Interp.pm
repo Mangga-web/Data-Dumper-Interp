@@ -280,7 +280,12 @@ sub reset_defaults() {
 
 has dd => (
   is => 'ro',
-  lazy => 1,
+  # Maybe lazy caused the mysterious
+  #   Can't locate object method "Values" via package "0" ... (at 'handles' decl)
+  # error on some cpan smokers.  My speculation is that a Moose bug allows some
+  # random influence (e.g. hash traversal order) to cause the 'dd' object to
+  # sometimes not be built before the first delegated method is called.
+  #lazy => 1,
   default => sub{
     my $self = shift;
     Data::Dumper->new([],[])
