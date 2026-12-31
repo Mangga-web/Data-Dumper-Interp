@@ -15,6 +15,9 @@ git tag -a v2.18 -m "my version 2.18" # Full bodied "Annotated" tag
 git describe [HEAD is default] prints closest "tag-#-gitobj" 
 git show <tag-#-gitobj>:<filepath> prints specified version of that file
 ----------------
+git log --graph --online [files...]
+git reset --soft <commitish> && git commit  # squash away commits *after* <commitish>
+----------------
 
 https://cpantesters.org/distro/D/Data-Dumper-Interp.html
 
